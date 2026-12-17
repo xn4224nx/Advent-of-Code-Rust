@@ -23,7 +23,7 @@ fn new_expenses_report_exp0() {
 #[test]
 fn is_valid_password_exp0() {
     assert_eq!(
-        PasswordList::new("./data/example_0.txt").is_password_valid(0),
+        PasswordList::new("./data/example_0.txt").is_password_valid_count(0),
         true
     );
 }
@@ -31,7 +31,7 @@ fn is_valid_password_exp0() {
 #[test]
 fn is_valid_password_exp1() {
     assert_eq!(
-        PasswordList::new("./data/example_0.txt").is_password_valid(1),
+        PasswordList::new("./data/example_0.txt").is_password_valid_count(1),
         false
     );
 }
@@ -39,15 +39,47 @@ fn is_valid_password_exp1() {
 #[test]
 fn is_valid_password_exp2() {
     assert_eq!(
-        PasswordList::new("./data/example_0.txt").is_password_valid(2),
+        PasswordList::new("./data/example_0.txt").is_password_valid_count(2),
         true
     );
 }
 
 #[test]
-fn count_valid_passwords_exp0() {
+fn is_valid_password_exp3() {
     assert_eq!(
-        PasswordList::new("./data/example_0.txt").number_of_valid_passwords(),
+        PasswordList::new("./data/example_0.txt").is_password_valid_position(0),
+        true
+    );
+}
+
+#[test]
+fn is_valid_password_exp4() {
+    assert_eq!(
+        PasswordList::new("./data/example_0.txt").is_password_valid_position(1),
+        false
+    );
+}
+
+#[test]
+fn is_valid_password_exp5() {
+    assert_eq!(
+        PasswordList::new("./data/example_0.txt").is_password_valid_position(2),
+        false
+    );
+}
+
+#[test]
+fn count_valid_passwords_type_count_exp0() {
+    assert_eq!(
+        PasswordList::new("./data/example_0.txt").number_of_valid_passwords(true),
         2
+    );
+}
+
+#[test]
+fn count_valid_passwords_type_position_exp1() {
+    assert_eq!(
+        PasswordList::new("./data/example_0.txt").number_of_valid_passwords(false),
+        1
     );
 }

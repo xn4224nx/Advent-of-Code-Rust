@@ -33,6 +33,29 @@
  * their respective policies.
  *
  * PART 1:  How many passwords are valid according to their policies?
+ *
+ * While it appears you validated the passwords correctly, they don't seem to be
+ * what the Official Toboggan Corporate Authentication System is expecting.
+ *
+ * The shopkeeper suddenly realizes that he just accidentally explained the
+ * password policy rules from his old job at the sled rental place down the
+ * street! The Official Toboggan Corporate Policy actually works a little
+ * differently.
+ *
+ * Each policy actually describes two positions in the password, where 1 means
+ * the first character, 2 means the second character, and so on. (Be careful;
+ * Toboggan Corporate Policies have no concept of "index zero"!) Exactly one of
+ * these positions must contain the given letter. Other occurrences of the
+ * letter are irrelevant for the purposes of policy enforcement.
+ *
+ * Given the same example list from above:
+ *
+ *      1-3 a: abcde is valid: position 1 contains a and position 3 does not.
+ *      1-3 b: cdefg is invalid: neither position 1 nor position 3 contains b.
+ *      2-9 c: ccccccccc is invalid: both position 2 and position 9 contain c.
+ *
+ * PART 2:  How many passwords are valid according to the new interpretation of
+ *          the policies?
  */
 
 use regex::Regex;
@@ -84,7 +107,7 @@ impl PasswordList {
         };
     }
 
-    pub fn is_password_valid(&self, password_idx: usize) -> bool {
+    pub fn is_password_valid_count(&self, password_idx: usize) -> bool {
         assert!(password_idx < self.passwords.len());
 
         /* Count the occurances of the key letter in the password. */
@@ -98,16 +121,37 @@ impl PasswordList {
             && key_letter_cnt >= self.letter_range[password_idx].0;
     }
 
-    pub fn number_of_valid_passwords(&self) -> usize {
+    pub fn is_password_valid_position(&self, password_idx: usize) -> bool {
+        assert!(password_idx < self.passwords.len());
+
+        let password_decomp = self.passwords[password_idx].chars().collect::<Vec<char>>();
+
+        /* One of the positions must have the key letter but not both. */
+        return (password_decomp[self.letter_range[password_idx].1 - 1]
+            == self.key_letters[password_idx]
+            || password_decomp[self.letter_range[password_idx].0 - 1]
+                == self.key_letters[password_idx])
+            && password_decomp[self.letter_range[password_idx].0 - 1]
+                != password_decomp[self.letter_range[password_idx].1 - 1];
+    }
+
+    pub fn number_of_valid_passwords(&self, use_count: bool) -> usize {
         return (0..self.passwords.len())
-            .filter(|x| self.is_password_valid(*x))
+            .filter(|x| {
+                if use_count {
+                    self.is_password_valid_count(*x)
+                } else {
+                    self.is_password_valid_position(*x)
+                }
+            })
             .count();
     }
 }
 
 fn main() {
     println!(
-        "Part 1 = {}\n",
-        PasswordList::new("./data/input_0.txt").number_of_valid_passwords()
+        "Part 1 = {}\nPart 2 = {}\n",
+        PasswordList::new("./data/input_0.txt").number_of_valid_passwords(true),
+        PasswordList::new("./data/input_0.txt").number_of_valid_passwords(false)
     );
 }
