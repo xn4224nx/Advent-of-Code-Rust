@@ -2,9 +2,24 @@
 #[allow(unused_variables)]
 #[path = "../src/main.rs"]
 mod main;
-use main::expense_report;
+use main::ExpensesReport;
 
 #[test]
-fn expense_report_exp0() {
-    assert_eq!(expense_report("./data/example_0.txt", 2020), 514579);
+fn new_expenses_report_exp0() {
+    assert_eq!(
+        ExpensesReport::new("./data/example_0.txt"),
+        ExpensesReport {
+            entries: vec![1721, 979, 366, 299, 675, 1456]
+        }
+    );
+}
+
+#[test]
+fn entry_sum_exp0() {
+    assert_eq!(
+        ExpensesReport::new("./data/example_0.txt")
+            .entry_sum(2020)
+            .unwrap(),
+        514579
+    );
 }

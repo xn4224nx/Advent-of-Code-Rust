@@ -30,7 +30,7 @@
  *      366
  *      299
  *      675
- *      145
+ *      1456
  *
  * In this list, the two entries that sum to 2020 are 1721 and 299. Multiplying
  * them together produces 1721 * 299 = 514579, so the correct answer is 514579.
@@ -40,10 +40,55 @@
  *          multiply them together?
  */
 
-pub fn expense_report(filepath_numbers: &str, target_val: usize) -> usize {
-    0
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+
+#[derive(Debug, PartialEq)]
+pub struct ExpensesReport {
+    pub entries: Vec<usize>,
+}
+
+impl ExpensesReport {
+    pub fn new(entries_file: &str) -> Self {
+        let mut buffer = String::new();
+        let mut entries = Vec::new();
+
+        /* Open the file. */
+        let file = File::open(entries_file).unwrap();
+        let mut file_ptr = BufReader::new(file);
+
+        /* Read the file line by line. */
+        while file_ptr.read_line(&mut buffer).unwrap() > 0 {
+            entries.push(buffer.trim().parse::<usize>().unwrap());
+            buffer.clear();
+        }
+        return ExpensesReport { entries };
+    }
+
+    pub fn entry_sum(&self, target_value: usize) -> core::option::Option<usize> {
+        for idx in 0..self.entries.len() {
+            for jdx in idx..self.entries.len() {
+                if idx == jdx {
+                    continue;
+                }
+
+                /* Do these two entires sum to the target value? */
+                if self.entries[idx] + self.entries[jdx] == target_value {
+                    return Some(self.entries[idx] * self.entries[jdx]);
+                }
+            }
+        }
+
+        /* At this point no two entries could be found that sum to the target. */
+        return None;
+    }
 }
 
 fn main() {
-    println!("Part 1 = {}", expense_report("./data/input_0.txt", 2020));
+    println!(
+        "Part 1 = {}",
+        ExpensesReport::new("./data/input_0.txt")
+            .entry_sum(2020)
+            .unwrap()
+    );
 }
