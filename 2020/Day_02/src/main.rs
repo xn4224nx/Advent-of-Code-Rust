@@ -35,6 +35,10 @@
  * PART 1:  How many passwords are valid according to their policies?
  */
 
+use regex::Regex;
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+
 #[derive(Debug, PartialEq)]
 pub struct PasswordList {
     pub passwords: Vec<String>,
@@ -44,22 +48,66 @@ pub struct PasswordList {
 
 impl PasswordList {
     pub fn new(data_filepath: &str) -> Self {
-        PasswordList {
-            passwords: Vec::new(),
-            key_letters: Vec::new(),
-            letter_range: Vec::new(),
+        let password_re = Regex::new(r"([0-9]+)\-([0-9]+) ([A-z]): ([A-z]+)").unwrap();
+        let mut buffer = String::new();
+        let mut passwords = Vec::new();
+        let mut key_letters = Vec::new();
+        let mut letter_range = Vec::new();
+
+        /* Open the file. */
+        let file = File::open(data_filepath).unwrap();
+        let mut file_ptr = BufReader::new(file);
+
+        /* Read the file line by line. */
+        while file_ptr.read_line(&mut buffer).unwrap() > 0 {
+            let Some(line_cap) = password_re.captures(&buffer) else {
+                continue;
+            };
+
+            /* Store the password and key letter for this line. */
+            passwords.push(line_cap[4].to_string());
+            key_letters.push(line_cap[3].chars().next().unwrap());
+
+            /* Parse the letter ranges */
+            letter_range.push((
+                line_cap[1].parse::<usize>().unwrap(),
+                line_cap[2].parse::<usize>().unwrap(),
+            ));
+
+            buffer.clear();
         }
+
+        return PasswordList {
+            passwords,
+            key_letters,
+            letter_range,
+        };
     }
 
     pub fn is_password_valid(&self, password_idx: usize) -> bool {
-        false
+        assert!(password_idx < self.passwords.len());
+
+        /* Count the occurances of the key letter in the password. */
+        let key_letter_cnt = self.passwords[password_idx]
+            .chars()
+            .filter(|x| *x == self.key_letters[password_idx])
+            .count();
+
+        /* Is it between the key letter range? */
+        return self.letter_range[password_idx].1 >= key_letter_cnt
+            && key_letter_cnt >= self.letter_range[password_idx].0;
     }
 
     pub fn number_of_valid_passwords(&self) -> usize {
-        0
+        return (0..self.passwords.len())
+            .filter(|x| self.is_password_valid(*x))
+            .count();
     }
 }
 
 fn main() {
-    println!("Hello, world!");
+    println!(
+        "Part 1 = {}\n",
+        PasswordList::new("./data/input_0.txt").number_of_valid_passwords()
+    );
 }
