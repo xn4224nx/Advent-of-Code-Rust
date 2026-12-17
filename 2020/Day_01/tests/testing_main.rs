@@ -23,3 +23,13 @@ fn entry_sum_exp0() {
         514579
     );
 }
+
+#[test]
+fn triple_entry_sum_exp0() {
+    assert_eq!(
+        ExpensesReport::new("./data/example_0.txt")
+            .triple_entry_sum(2020)
+            .unwrap(),
+        241861950
+    );
+}

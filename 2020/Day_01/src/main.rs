@@ -38,6 +38,14 @@
  *
  * PART 1:  Find the two entries that sum to 2020; what do you get if you
  *          multiply them together?
+ *
+ * The Elves in accounting are thankful for your help; one of them even offers
+ * you a starfish coin they had left over from a past vacation. They offer you a
+ * second one if you can find three numbers in your expense report that meet the
+ * same criteria.
+ *
+ * PART 2:  In your expense report, what is the product of the three entries
+ *          that sum to 2020?
  */
 
 use std::fs::File;
@@ -82,13 +90,33 @@ impl ExpensesReport {
         /* At this point no two entries could be found that sum to the target. */
         return None;
     }
+
+    pub fn triple_entry_sum(&self, target_value: usize) -> core::option::Option<usize> {
+        for idx in 0..self.entries.len() {
+            for jdx in idx..self.entries.len() {
+                for kdx in jdx..self.entries.len() {
+                    if idx == jdx || idx == kdx {
+                        continue;
+                    }
+
+                    /* Do these two entires sum to the target value? */
+                    if self.entries[idx] + self.entries[jdx] + self.entries[kdx] == target_value {
+                        return Some(self.entries[idx] * self.entries[jdx] * self.entries[kdx]);
+                    }
+                }
+            }
+        }
+
+        /* At this point no two entries could be found that sum to the target. */
+        return None;
+    }
 }
 
 fn main() {
+    let elves_bk = ExpensesReport::new("./data/input_0.txt");
     println!(
-        "Part 1 = {}",
-        ExpensesReport::new("./data/input_0.txt")
-            .entry_sum(2020)
-            .unwrap()
+        "Part 1 = {}\nPart 2 = {}\n",
+        elves_bk.entry_sum(2020).unwrap(),
+        elves_bk.triple_entry_sum(2020).unwrap()
     );
 }
