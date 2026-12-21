@@ -37,6 +37,25 @@
  *
  * PART 1:  Starting at the top-left corner of your map and following a slope of
  *          right 3 and down 1, how many trees would you encounter?
+ *
+ * Time to check the rest of the slopes - you need to minimize the probability
+ * of a sudden arboreal stop, after all.
+ *
+ * Determine the number of trees you would encounter if, for each of the
+ * following slopes, you start at the top-left corner and traverse the map all
+ * the way to the bottom:
+ *
+ *      - Right 1, down 1.
+ *      - Right 3, down 1. (This is the slope you already checked.)
+ *      - Right 5, down 1.
+ *      - Right 7, down 1.
+ *      - Right 1, down 2.
+ *
+ * In the above example, these slopes would find 2, 7, 3, 4, and 2 tree(s)
+ * respectively; multiplied together, these produce the answer 336.
+ *
+ * PART 2:  What do you get if you multiply together the number of trees
+ *          encountered on each of the listed slopes?
  */
 
 const TREE_AREA: char = '#';
@@ -84,7 +103,7 @@ impl TreeSlope {
         }
     }
 
-    pub fn tree_encounters(&self, gradient: usize) -> usize {
+    pub fn tree_encounters(&self, gradient: usize, decent_mag: usize) -> usize {
         let mut collisions = 0;
         let mut curr_loc = (0, 0);
 
@@ -102,15 +121,24 @@ impl TreeSlope {
             }
 
             /* Move the location down the slope. */
-            curr_loc = (curr_loc.0 + 1, curr_loc.1 + gradient);
+            curr_loc = (curr_loc.0 + decent_mag, curr_loc.1 + gradient);
         }
         return collisions;
+    }
+
+    pub fn best_path_value(&self) -> usize {
+        return self.tree_encounters(1, 1)
+            * self.tree_encounters(3, 1)
+            * self.tree_encounters(5, 1)
+            * self.tree_encounters(7, 1)
+            * self.tree_encounters(1, 2);
     }
 }
 
 fn main() {
     println!(
-        "Part 1 = {}\n",
-        TreeSlope::new("./data/input_0.txt").tree_encounters(3)
+        "Part 1 = {}\nPart 2 = {}\n",
+        TreeSlope::new("./data/input_0.txt").tree_encounters(3, 1),
+        TreeSlope::new("./data/input_0.txt").best_path_value()
     );
 }

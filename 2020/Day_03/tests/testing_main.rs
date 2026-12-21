@@ -55,15 +55,56 @@ fn new_expenses_report_exp0() {
 
 #[test]
 fn count_tree_colisions_exp0() {
-    assert_eq!(TreeSlope::new("./data/example_0.txt").tree_encounters(3), 7);
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").tree_encounters(3, 1),
+        7
+    );
 }
 
 #[test]
 fn count_tree_colisions_exp1() {
-    assert_eq!(TreeSlope::new("./data/example_0.txt").tree_encounters(0), 3);
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").tree_encounters(0, 1),
+        3
+    );
 }
 
 #[test]
 fn count_tree_colisions_exp2() {
-    assert_eq!(TreeSlope::new("./data/example_0.txt").tree_encounters(1), 2);
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").tree_encounters(1, 1),
+        2
+    );
+}
+
+#[test]
+fn count_tree_colisions_exp3() {
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").tree_encounters(5, 1),
+        3
+    );
+}
+
+#[test]
+fn count_tree_colisions_exp4() {
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").tree_encounters(7, 1),
+        4
+    );
+}
+
+#[test]
+fn count_tree_colisions_exp5() {
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").tree_encounters(1, 2),
+        2
+    );
+}
+
+#[test]
+fn best_path_value_exp0() {
+    assert_eq!(
+        TreeSlope::new("./data/example_0.txt").best_path_value(),
+        336
+    );
 }
