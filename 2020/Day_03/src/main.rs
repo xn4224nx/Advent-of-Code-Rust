@@ -39,6 +39,11 @@
  *          right 3 and down 1, how many trees would you encounter?
  */
 
+const TREE_AREA: char = '#';
+
+use std::fs::File;
+use std::io::{BufRead, BufReader};
+
 #[derive(Debug, PartialEq)]
 pub struct TreeSlope {
     pub slope_dims: (usize, usize),
@@ -47,17 +52,65 @@ pub struct TreeSlope {
 
 impl TreeSlope {
     pub fn new(tree_location_file: &str) -> Self {
+        let mut row_idx = 0;
+        let mut max_col_idx = 0;
+        let mut tree_coord = Vec::new();
+        let mut buffer = String::new();
+
+        /* Open the file. */
+        let file = File::open(tree_location_file).unwrap();
+        let mut file_ptr = BufReader::new(file);
+
+        /* Read the file line by line */
+        while file_ptr.read_line(&mut buffer).unwrap() > 0 {
+            for (col_idx, area) in buffer.trim_end().chars().enumerate() {
+                /* Record the coordinates of each tree. */
+                if TREE_AREA == area {
+                    tree_coord.push((row_idx, col_idx));
+                }
+
+                /* Find the maximum column. */
+                if col_idx > max_col_idx {
+                    max_col_idx = col_idx;
+                }
+            }
+            row_idx += 1;
+            buffer.clear();
+        }
+
         TreeSlope {
-            slope_dims: (0, 0),
-            tree_coord: Vec::new(),
+            slope_dims: (row_idx - 1, max_col_idx),
+            tree_coord,
         }
     }
 
-    pub fn tree_encounters(&self, gradient: i32) -> usize {
-        0
+    pub fn tree_encounters(&self, gradient: usize) -> usize {
+        let mut collisions = 0;
+        let mut curr_loc = (0, 0);
+
+        /* Move the location down one and to the right by the gradient amount. */
+        while curr_loc.0 <= self.slope_dims.0 {
+            let scaled_loc = curr_loc.1 % (self.slope_dims.1 + 1);
+
+            /* Search all the tree locations to see if there is a collision. */
+            for tree_idx in 0..self.tree_coord.len() {
+                if curr_loc.0 == self.tree_coord[tree_idx].0
+                    && scaled_loc == self.tree_coord[tree_idx].1
+                {
+                    collisions += 1;
+                }
+            }
+
+            /* Move the location down the slope. */
+            curr_loc = (curr_loc.0 + 1, curr_loc.1 + gradient);
+        }
+        return collisions;
     }
 }
 
 fn main() {
-    println!("Hello, world!");
+    println!(
+        "Part 1 = {}\n",
+        TreeSlope::new("./data/input_0.txt").tree_encounters(3)
+    );
 }
