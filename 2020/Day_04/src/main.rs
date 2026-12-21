@@ -65,6 +65,10 @@
  *          passports are valid?
  */
 
+use std::fs::read_to_string;
+//use std::io::{BufRead, BufReader};
+use regex::Regex;
+
 #[derive(Debug, PartialEq)]
 pub struct Passport {
     pub birth_year: std::option::Option<String>,
@@ -84,32 +88,65 @@ pub struct BatchProcess {
 
 impl Passport {
     pub fn new(raw_passport: &str) -> Self {
-        Passport {
-            birth_year: None,
-            issue_year: None,
-            expiration_year: None,
-            height: None,
-            hair_color: None,
-            eye_color: None,
-            passport_id: None,
-            country_id: None,
-        }
+        let element_regexes = vec![
+            Regex::new(r"byr:([0-9]+)").unwrap(),
+            Regex::new(r"iyr:([0-9]+)").unwrap(),
+            Regex::new(r"eyr:([0-9]+)").unwrap(),
+            Regex::new(r"hgt:([A-z0-9]+)").unwrap(),
+            Regex::new(r"hcl:([\S]+)").unwrap(),
+            Regex::new(r"ecl:([\S]+)").unwrap(),
+            Regex::new(r"pid:([\S]+)").unwrap(),
+            Regex::new(r"cid:([0-9]+)").unwrap(),
+        ];
+
+        /* Detect the presence of each type of passport element. */
+        let extracted_data = (0..element_regexes.len())
+            .map(|x| match element_regexes[x].captures(raw_passport) {
+                Some(value) => Some(value[1].to_string()),
+                None => None,
+            })
+            .collect::<Vec<std::option::Option<String>>>();
+
+        return Passport {
+            birth_year: extracted_data[0].clone(),
+            issue_year: extracted_data[1].clone(),
+            expiration_year: extracted_data[2].clone(),
+            height: extracted_data[3].clone(),
+            hair_color: extracted_data[4].clone(),
+            eye_color: extracted_data[5].clone(),
+            passport_id: extracted_data[6].clone(),
+            country_id: extracted_data[7].clone(),
+        };
     }
 
     pub fn is_valid(&self) -> bool {
-        false
+        return self.birth_year.is_some()
+            && self.issue_year.is_some()
+            && self.expiration_year.is_some()
+            && self.height.is_some()
+            && self.hair_color.is_some()
+            && self.eye_color.is_some()
+            && self.passport_id.is_some();
     }
 }
 
 impl BatchProcess {
     pub fn new(raw_passport_file: &str) -> Self {
-        BatchProcess {
-            passport_collection: Vec::new(),
-        }
+        return BatchProcess {
+            passport_collection: read_to_string(raw_passport_file)
+                .unwrap()
+                .split("\n\n")
+                .map(|x| Passport::new(x))
+                .collect(),
+        };
     }
 
     pub fn count_valid_passports(&self) -> usize {
-        0
+        return self
+            .passport_collection
+            .iter()
+            .filter(|x| x.is_valid())
+            .count();
     }
 }
 
