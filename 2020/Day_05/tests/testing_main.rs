@@ -11,17 +11,17 @@ fn new_location_exp0() {
 
 #[test]
 fn new_location_exp1() {
-    assert_eq!(Location::new('B'), Location::Front);
+    assert_eq!(Location::new('B'), Location::Back);
 }
 
 #[test]
 fn new_location_exp2() {
-    assert_eq!(Location::new('L'), Location::Front);
+    assert_eq!(Location::new('L'), Location::Left);
 }
 
 #[test]
 fn new_location_exp3() {
-    assert_eq!(Location::new('R'), Location::Front);
+    assert_eq!(Location::new('R'), Location::Right);
 }
 
 #[test]
@@ -157,7 +157,7 @@ fn boarding_pass_seat_id_exp3() {
 #[test]
 fn new_pass_search_exp0() {
     assert_eq!(
-        PassSearch::new("./data/example_01.txt"),
+        PassSearch::new("./data/example_0.txt"),
         PassSearch {
             boarding_passes: vec![
                 BoardingPass::new("FBFBBFFRLR"),
@@ -172,7 +172,7 @@ fn new_pass_search_exp0() {
 #[test]
 fn pass_search_highest_seat_id_exp0() {
     assert_eq!(
-        PassSearch::new("./data/example_01.txt").highest_seat_id(),
-        567
+        PassSearch::new("./data/example_0.txt").highest_seat_id(),
+        820
     );
 }

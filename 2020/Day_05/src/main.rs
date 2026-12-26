@@ -59,6 +59,13 @@
  *          is the highest seat ID on a boarding pass?
  */
 
+use std::fs::read_to_string;
+
+const NUM_ROWS: usize = 127;
+const NUM_COLS: usize = 7;
+const NUM_ROW_DATA: usize = 7;
+const NUM_COL_DATA: usize = 3;
+
 #[derive(Debug, PartialEq)]
 pub enum Location {
     Front,
@@ -79,35 +86,89 @@ pub struct PassSearch {
 
 impl Location {
     pub fn new(raw_sign: char) -> Self {
-        Location::Back
+        match raw_sign {
+            'B' => Location::Back,
+            'F' => Location::Front,
+            'L' => Location::Left,
+            'R' => Location::Right,
+            _ => panic!("Unsupported character!"),
+        }
     }
 }
 
 impl BoardingPass {
     pub fn new(raw_boarding_pass: &str) -> Self {
         BoardingPass {
-            seat_data: Vec::new(),
+            seat_data: raw_boarding_pass
+                .trim_end()
+                .chars()
+                .map(|x| Location::new(x))
+                .collect(),
         }
     }
 
     pub fn seat_coord(&self) -> (usize, usize) {
-        (0, 0)
+        let mut row_range = (0, NUM_ROWS);
+        let mut col_range = (0, NUM_COLS);
+
+        /* Minimise the row range to find the seats row. */
+        for idx in 0..(NUM_ROW_DATA - 1) {
+            row_range = if self.seat_data[idx] == Location::Front {
+                (row_range.0, (row_range.0 + row_range.1) / 2)
+            } else {
+                ((row_range.0 + row_range.1 + 1) / 2, row_range.1)
+            };
+        }
+
+        /* Minimise the column range to find the seats column. */
+        for idx in NUM_ROW_DATA..(NUM_ROW_DATA + NUM_COL_DATA - 1) {
+            col_range = if self.seat_data[idx] == Location::Left {
+                (col_range.0, (col_range.0 + col_range.1) / 2)
+            } else {
+                ((col_range.0 + col_range.1 + 1) / 2, col_range.1)
+            };
+        }
+
+        /* The last data point for each dimension decides the used part of the range. */
+        return if self.seat_data[NUM_ROW_DATA - 1] == Location::Front {
+            if self.seat_data[NUM_ROW_DATA + NUM_COL_DATA - 1] == Location::Left {
+                (row_range.0, col_range.0)
+            } else {
+                (row_range.0, col_range.1)
+            }
+        } else {
+            if self.seat_data[NUM_ROW_DATA + NUM_COL_DATA - 1] == Location::Left {
+                (row_range.1, col_range.0)
+            } else {
+                (row_range.1, col_range.1)
+            }
+        };
     }
 
     pub fn seat_id(&self) -> usize {
-        0
+        let (row, col) = self.seat_coord();
+        return row * 8 + col;
     }
 }
 
 impl PassSearch {
     pub fn new(data_file_path: &str) -> Self {
         PassSearch {
-            boarding_passes: Vec::new(),
+            boarding_passes: read_to_string(data_file_path)
+                .unwrap()
+                .trim()
+                .split("\n")
+                .map(|x| BoardingPass::new(x))
+                .collect(),
         }
     }
 
     pub fn highest_seat_id(&self) -> usize {
-        0
+        self.boarding_passes
+            .iter()
+            .map(|x| x.seat_id())
+            .max()
+            .unwrap()
     }
 }
 
