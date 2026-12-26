@@ -57,6 +57,18 @@
  *
  * PART 1:  As a sanity check, look through your list of boarding passes. What
  *          is the highest seat ID on a boarding pass?
+ *
+ * Ding! The "fasten seat belt" signs have turned on. Time to find your seat.
+ *
+ * It's a completely full flight, so your seat should be the only missing
+ * boarding pass in your list. However, there's a catch: some of the seats at
+ * the very front and back of the plane don't exist on this aircraft, so they'll
+ * be missing from your list as well.
+ *
+ * Your seat wasn't at the very front or back, though; the seats with IDs +1 and
+ * -1 from yours will be in your list.
+ *
+ * PART 2: What is the ID of your seat?
  */
 
 use std::fs::read_to_string;
@@ -147,7 +159,7 @@ impl BoardingPass {
 
     pub fn seat_id(&self) -> usize {
         let (row, col) = self.seat_coord();
-        return row * 8 + col;
+        return row * (NUM_COLS + 1) + col;
     }
 }
 
@@ -170,11 +182,35 @@ impl PassSearch {
             .max()
             .unwrap()
     }
+
+    pub fn missing_seat_id(&self) -> std::option::Option<usize> {
+        let mut missing_seat_id = None;
+
+        /* Generate all the seat ids that exist. */
+        let mut all_seat_ids = self
+            .boarding_passes
+            .iter()
+            .map(|x| x.seat_id())
+            .collect::<Vec<usize>>();
+
+        /* The missing seat will be in the middle of a single integer gap. */
+        all_seat_ids.sort();
+        for seat_idx in 1..all_seat_ids.len() {
+            if all_seat_ids[seat_idx - 1] + 1 != all_seat_ids[seat_idx] {
+                missing_seat_id = Some(all_seat_ids[seat_idx - 1] + 1);
+                break;
+            }
+        }
+        return missing_seat_id;
+    }
 }
 
 fn main() {
     println!(
-        "\nPart 1 = {}",
-        PassSearch::new("./data/input_0.txt").highest_seat_id()
+        "\nPart 1 = {}\nPart 2 = {}",
+        PassSearch::new("./data/input_0.txt").highest_seat_id(),
+        PassSearch::new("./data/input_0.txt")
+            .missing_seat_id()
+            .unwrap()
     );
 }
