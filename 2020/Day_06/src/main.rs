@@ -63,6 +63,34 @@
  *
  * PART 1:  For each group, count the number of questions to which anyone
  *          answered "yes". What is the sum of those counts?
+ *
+ * As you finish the last group's customs declaration, you notice that you
+ * misread one word in the instructions:
+ *
+ * You don't need to identify the questions to which anyone answered "yes"; you
+ * need to identify the questions to which everyone answered "yes"!
+ *
+ * Using the same example as above this list represents answers from five
+ * groups:
+ *
+ *      -   In the first group, everyone (all 1 person) answered "yes" to 3
+ *          questions: a, b, and c.
+ *
+ *      -   In the second group, there is no question to which everyone
+ *          answered "yes".
+ *
+ *      -   In the third group, everyone answered yes to only 1 question, a.
+ *          Since some people did not answer "yes" to b or c, they don't count.
+ *
+ *      -   In the fourth group, everyone answered yes to only 1 question, a.
+ *
+ *      -   In the fifth group, everyone (all 1 person) answered "yes" to 1
+ *          question, b.
+ *
+ * In this example, the sum of these counts is 3 + 0 + 1 + 1 + 1 = 6.
+ *
+ * PART 2:  For each group, count the number of questions to which everyone
+ *          answered "yes". What is the sum of those counts?
  */
 
 use std::collections::HashSet;
@@ -92,6 +120,28 @@ impl SurveyGroup {
     pub fn unique_answers_count(&self) -> usize {
         self.answers.iter().flatten().collect::<HashSet<_>>().len()
     }
+
+    pub fn universal_answer_count(&self) -> usize {
+        let mut all_answers = self
+            .answers
+            .iter()
+            .flatten()
+            .map(|x| *x)
+            .collect::<HashSet<char>>();
+
+        /* Remove answers that are not in every persons responses.  */
+        for person_idx in 0..self.answers.len() {
+            let mut new_answers = HashSet::new();
+
+            for ans in self.answers[person_idx].iter() {
+                if all_answers.contains(ans) {
+                    new_answers.insert(*ans);
+                }
+            }
+            all_answers = new_answers;
+        }
+        return all_answers.len();
+    }
 }
 
 impl PopulationAudit {
@@ -112,11 +162,19 @@ impl PopulationAudit {
             .map(|x| x.unique_answers_count())
             .sum()
     }
+
+    pub fn group_universal_sum(&self) -> usize {
+        self.all_responses
+            .iter()
+            .map(|x| x.universal_answer_count())
+            .sum()
+    }
 }
 
 fn main() {
     println!(
-        "\nPart 1 = {}",
-        PopulationAudit::new("./data/input_0.txt").group_answer_sum()
+        "\nPart 1 = {}\nPart 2 = {}",
+        PopulationAudit::new("./data/input_0.txt").group_answer_sum(),
+        PopulationAudit::new("./data/input_0.txt").group_universal_sum()
     );
 }

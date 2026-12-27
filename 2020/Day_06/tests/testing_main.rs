@@ -139,6 +139,76 @@ fn unique_answers_count_exp5() {
 }
 
 #[test]
+fn universal_answer_count_exp0() {
+    assert_eq!(
+        SurveyGroup {
+            answers: vec![
+                vec!['a', 'b', 'c', 'x'],
+                vec!['a', 'b', 'c', 'y'],
+                vec!['a', 'b', 'c', 'z'],
+            ],
+        }
+        .universal_answer_count(),
+        3
+    );
+}
+
+#[test]
+fn universal_answer_count_exp1() {
+    assert_eq!(
+        SurveyGroup {
+            answers: vec![vec!['a', 'b', 'c']],
+        }
+        .universal_answer_count(),
+        3
+    );
+}
+
+#[test]
+fn universal_answer_count_exp2() {
+    assert_eq!(
+        SurveyGroup {
+            answers: vec![vec!['a',], vec!['b',], vec!['c',],],
+        }
+        .universal_answer_count(),
+        0
+    );
+}
+
+#[test]
+fn universal_answer_count_exp3() {
+    assert_eq!(
+        SurveyGroup {
+            answers: vec![vec!['a', 'b',], vec!['a', 'c'],],
+        }
+        .universal_answer_count(),
+        1
+    );
+}
+
+#[test]
+fn universal_answer_count_exp4() {
+    assert_eq!(
+        SurveyGroup {
+            answers: vec![vec!['a',], vec!['a',], vec!['a',], vec!['a',],],
+        }
+        .universal_answer_count(),
+        1
+    );
+}
+
+#[test]
+fn universal_answer_count_exp5() {
+    assert_eq!(
+        SurveyGroup {
+            answers: vec![vec!['b'],],
+        }
+        .universal_answer_count(),
+        1
+    );
+}
+
+#[test]
 fn new_population_audit_exp0() {
     assert_eq!(
         PopulationAudit::new("./data/example_0.txt"),
@@ -193,5 +263,21 @@ fn group_answer_sum_exp1() {
     assert_eq!(
         PopulationAudit::new("./data/example_1.txt").group_answer_sum(),
         11
+    );
+}
+
+#[test]
+fn group_universal_sum_exp0() {
+    assert_eq!(
+        PopulationAudit::new("./data/example_0.txt").group_universal_sum(),
+        3
+    );
+}
+
+#[test]
+fn group_universal_sum_exp1() {
+    assert_eq!(
+        PopulationAudit::new("./data/example_1.txt").group_universal_sum(),
+        6
     );
 }
