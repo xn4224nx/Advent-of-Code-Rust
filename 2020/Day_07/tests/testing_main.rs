@@ -2,146 +2,169 @@
 #[allow(unused_variables)]
 #[path = "../src/main.rs"]
 mod main;
-use main::LuggageProcessing;
-use std::collections::HashMap;
+use main::{BagOfHolding, LuggageProcessing};
+use std::collections::{HashMap, HashSet};
 
 #[test]
 fn new_luggage_processing_exp0() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt"),
         LuggageProcessing {
-            bag_contents: HashMap::from([
+            bags: HashMap::from([
                 (
                     String::from("light red"),
-                    vec![
-                        (String::from("bright white"), 1),
-                        (String::from("muted yellow"), 2),
-                    ]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([
+                            (String::from("bright white"), 1),
+                            (String::from("muted yellow"), 2),
+                        ]),
+                    }
                 ),
                 (
                     String::from("dark orange"),
-                    vec![
-                        (String::from("bright white"), 3),
-                        (String::from("muted yellow"), 4),
-                    ]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([
+                            (String::from("bright white"), 3),
+                            (String::from("muted yellow"), 4),
+                        ]),
+                    }
                 ),
                 (
                     String::from("bright white"),
-                    vec![(String::from("shiny gold"), 1),]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([(String::from("shiny gold"), 1),]),
+                    }
                 ),
                 (
                     String::from("muted yellow"),
-                    vec![
-                        (String::from("shiny gold"), 2),
-                        (String::from("faded blue"), 9),
-                    ]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([
+                            (String::from("shiny gold"), 2),
+                            (String::from("faded blue"), 9),
+                        ]),
+                    }
                 ),
                 (
                     String::from("shiny gold"),
-                    vec![
-                        (String::from("dark olive"), 1),
-                        (String::from("vibrant plum"), 2),
-                    ]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([
+                            (String::from("dark olive"), 1),
+                            (String::from("vibrant plum"), 2),
+                        ]),
+                    }
                 ),
                 (
                     String::from("dark olive"),
-                    vec![
-                        (String::from("faded blue"), 3),
-                        (String::from("dotted black"), 4),
-                    ]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([
+                            (String::from("faded blue"), 3),
+                            (String::from("dotted black"), 4),
+                        ]),
+                    }
                 ),
                 (
                     String::from("vibrant plum"),
-                    vec![
-                        (String::from("faded blue"), 5),
-                        (String::from("dotted black bags"), 6),
-                    ]
+                    BagOfHolding {
+                        direct_contents: HashMap::from([
+                            (String::from("faded blue"), 5),
+                            (String::from("dotted black"), 6),
+                        ]),
+                    }
                 ),
-                (String::from("faded blue"), Vec::new(),),
-                (String::from("dotted black"), Vec::new(),),
+                (
+                    String::from("faded blue"),
+                    BagOfHolding {
+                        direct_contents: HashMap::new(),
+                    },
+                ),
+                (
+                    String::from("dotted black"),
+                    BagOfHolding {
+                        direct_contents: HashMap::new(),
+                    }
+                ),
             ]),
         }
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp0() {
+fn is_bag_downstream_exp0() {
     assert_eq!(
-        LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("light red", "shiny gold"),
-        true
+        LuggageProcessing::new("./data/example_0.txt").is_bag_downstream("light red", "shiny gold"),
+        Some(true)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp1() {
+fn is_bag_downstream_exp1() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("dark orange", "shiny gold"),
-        true
+            .is_bag_downstream("dark orange", "shiny gold"),
+        Some(true)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp2() {
+fn is_bag_downstream_exp2() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("bright white", "shiny gold"),
-        true
+            .is_bag_downstream("bright white", "shiny gold"),
+        Some(true)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp3() {
+fn is_bag_downstream_exp3() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("muted yellow", "shiny gold"),
-        true
+            .is_bag_downstream("muted yellow", "shiny gold"),
+        Some(true)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp4() {
+fn is_bag_downstream_exp4() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("shiny gold", "shiny gold"),
-        false
+            .is_bag_downstream("shiny gold", "shiny gold"),
+        Some(false)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp5() {
+fn is_bag_downstream_exp5() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("dark olive", "shiny gold"),
-        false
+            .is_bag_downstream("dark olive", "shiny gold"),
+        Some(false)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp6() {
+fn is_bag_downstream_exp6() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("vibrant plum", "shiny gold"),
-        false
+            .is_bag_downstream("vibrant plum", "shiny gold"),
+        Some(false)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp7() {
+fn is_bag_downstream_exp7() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("faded blue", "shiny gold"),
-        false
+            .is_bag_downstream("faded blue", "shiny gold"),
+        Some(false)
     );
 }
 
 #[test]
-fn can_bag_contain_bag_exp8() {
+fn is_bag_downstream_exp8() {
     assert_eq!(
         LuggageProcessing::new("./data/example_0.txt")
-            .can_bag_contain_bag("dotted black", "shiny gold"),
-        false
+            .is_bag_downstream("dotted black", "shiny gold"),
+        Some(false)
     );
 }
 

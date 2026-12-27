@@ -52,32 +52,99 @@
  *          bag?
  */
 
-use std::collections::HashMap;
+use regex::Regex;
+use std::collections::{HashMap, HashSet};
+use std::fs::read_to_string;
+
+#[derive(Debug, PartialEq)]
+pub struct BagOfHolding {
+    pub direct_contents: HashMap<String, usize>,
+}
 
 #[derive(Debug, PartialEq)]
 pub struct LuggageProcessing {
-    pub bag_contents: HashMap<String, Vec<(String, usize)>>,
+    pub bags: HashMap<String, BagOfHolding>,
+}
+
+impl BagOfHolding {
+    pub fn new(bag_contents: &str) -> Self {
+        let re_bg_conts = Regex::new(r"(\d+) ([a-z ]+) bag[s]?").unwrap();
+        let mut direct_contents = HashMap::new();
+
+        /* Extract every bag name and their count. */
+        for (_, [bag_num, cnt_bag_name]) in
+            re_bg_conts.captures_iter(bag_contents).map(|x| x.extract())
+        {
+            direct_contents.insert(
+                String::from(cnt_bag_name),
+                bag_num.parse::<usize>().unwrap(),
+            );
+        }
+        return BagOfHolding { direct_contents };
+    }
 }
 
 impl LuggageProcessing {
     pub fn new(data_file: &str) -> Self {
-        LuggageProcessing {
-            bag_contents: HashMap::new(),
+        let mut bags = HashMap::new();
+
+        for line in read_to_string(data_file).unwrap().lines() {
+            let (bag_name, bag_contents) = line.split_once(" bags contain ").unwrap();
+            bags.insert(bag_name.to_string(), BagOfHolding::new(bag_contents));
         }
+        return LuggageProcessing { bags };
     }
 
-    pub fn can_bag_contain_bag(&self, top_bag: &str, in_bag: &str) -> bool {
-        false
+    pub fn is_bag_downstream(
+        &self,
+        upper_bag: &str,
+        lower_bag: &str,
+    ) -> core::option::Option<bool> {
+        let mut seen_bags = HashSet::new();
+
+        /* Start searching in bags directly below this one. */
+        let mut bags_to_explore = self
+            .bags
+            .get(upper_bag)?
+            .direct_contents
+            .keys()
+            .map(|x| x.clone())
+            .collect::<HashSet<String>>();
+
+        while !bags_to_explore.is_empty() {
+            let mut new_bags_to_explore = HashSet::new();
+
+            /* Has the bag we are looking for been found */
+            if bags_to_explore.contains(lower_bag) {
+                return Some(true);
+            }
+
+            for exp_bag_name in bags_to_explore.drain() {
+                for dwn_bag_name in self.bags.get(&exp_bag_name)?.direct_contents.keys() {
+                    if seen_bags.contains(dwn_bag_name) {
+                        continue;
+                    }
+                    new_bags_to_explore.insert(dwn_bag_name.to_string());
+                }
+                seen_bags.insert(exp_bag_name);
+            }
+            bags_to_explore = new_bags_to_explore;
+        }
+        return Some(false);
     }
 
-    pub fn how_many_contain_bag(&self, bag_name: &str) -> usize {
-        0
+    pub fn how_many_contain_bag(&self, cont_bag_name: &str) -> usize {
+        return self
+            .bags
+            .keys()
+            .filter(|x| self.is_bag_downstream(x, cont_bag_name).unwrap())
+            .count();
     }
 }
 
 fn main() {
     println!(
         "\nPart 1 = {}",
-        LuggageProcessing::new("./data/example_0.txt").how_many_contain_bag("shiny gold")
+        LuggageProcessing::new("./data/input_0.txt").how_many_contain_bag("shiny gold")
     );
 }
