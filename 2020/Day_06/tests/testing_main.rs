@@ -69,7 +69,7 @@ fn new_survey_group_exp5() {
 }
 
 #[test]
-fn unique_answers_exp0() {
+fn unique_answers_count_exp0() {
     assert_eq!(
         SurveyGroup {
             answers: vec![
@@ -78,62 +78,62 @@ fn unique_answers_exp0() {
                 vec!['a', 'b', 'c', 'z'],
             ],
         }
-        .unique_answers(),
+        .unique_answers_count(),
         6
     );
 }
 
 #[test]
-fn unique_answers_exp1() {
+fn unique_answers_count_exp1() {
     assert_eq!(
         SurveyGroup {
             answers: vec![vec!['a', 'b', 'c']],
         }
-        .unique_answers(),
+        .unique_answers_count(),
         3
     );
 }
 
 #[test]
-fn unique_answers_exp2() {
+fn unique_answers_count_exp2() {
     assert_eq!(
         SurveyGroup {
             answers: vec![vec!['a',], vec!['b',], vec!['c',],],
         }
-        .unique_answers(),
+        .unique_answers_count(),
         3
     );
 }
 
 #[test]
-fn unique_answers_exp3() {
+fn unique_answers_count_exp3() {
     assert_eq!(
         SurveyGroup {
             answers: vec![vec!['a', 'b',], vec!['a', 'c'],],
         }
-        .unique_answers(),
+        .unique_answers_count(),
         3
     );
 }
 
 #[test]
-fn unique_answers_exp4() {
+fn unique_answers_count_exp4() {
     assert_eq!(
         SurveyGroup {
             answers: vec![vec!['a',], vec!['a',], vec!['a',], vec!['a',],],
         }
-        .unique_answers(),
+        .unique_answers_count(),
         1
     );
 }
 
 #[test]
-fn unique_answers_exp5() {
+fn unique_answers_count_exp5() {
     assert_eq!(
         SurveyGroup {
             answers: vec![vec!['b'],],
         }
-        .unique_answers(),
+        .unique_answers_count(),
         1
     );
 }

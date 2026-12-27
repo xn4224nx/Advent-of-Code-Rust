@@ -65,6 +65,9 @@
  *          answered "yes". What is the sum of those counts?
  */
 
+use std::collections::HashSet;
+use std::fs::read_to_string;
+
 #[derive(Debug, PartialEq)]
 pub struct SurveyGroup {
     pub answers: Vec<Vec<char>>,
@@ -78,24 +81,36 @@ pub struct PopulationAudit {
 impl SurveyGroup {
     pub fn new(raw_group_answers: &str) -> Self {
         SurveyGroup {
-            answers: Vec::new(),
+            answers: raw_group_answers
+                .trim()
+                .split("\n")
+                .map(|x| x.chars().collect())
+                .collect(),
         }
     }
 
-    pub fn unique_answers(&self) -> usize {
-        0
+    pub fn unique_answers_count(&self) -> usize {
+        self.answers.iter().flatten().collect::<HashSet<_>>().len()
     }
 }
 
 impl PopulationAudit {
     pub fn new(full_audit_file: &str) -> Self {
         PopulationAudit {
-            all_responses: Vec::new(),
+            all_responses: read_to_string(full_audit_file)
+                .unwrap()
+                .trim()
+                .split("\n\n")
+                .map(|x| SurveyGroup::new(x))
+                .collect(),
         }
     }
 
     pub fn group_answer_sum(&self) -> usize {
-        0
+        self.all_responses
+            .iter()
+            .map(|x| x.unique_answers_count())
+            .sum()
     }
 }
 
