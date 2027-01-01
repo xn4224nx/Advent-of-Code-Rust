@@ -175,3 +175,19 @@ fn how_many_contain_bag_exp0() {
         4
     );
 }
+
+#[test]
+fn required_bags_exp0() {
+    assert_eq!(
+        LuggageProcessing::new("./data/example_0.txt").required_bags("shiny gold"),
+        32
+    );
+}
+
+#[test]
+fn required_bags_exp1() {
+    assert_eq!(
+        LuggageProcessing::new("./data/example_1.txt").required_bags("shiny gold"),
+        126
+    );
+}
