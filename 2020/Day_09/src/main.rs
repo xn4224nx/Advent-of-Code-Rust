@@ -77,6 +77,20 @@
  *          the first number in the list (after the preamble) which is not the
  *          sum of two of the 25 numbers before it. What is the first number
  *          that does not have this property?
+ *
+ * The final step in breaking the XMAS encryption relies on the invalid number
+ * you just found: you must find a contiguous set of at least two numbers in
+ * your list which sum to the invalid number from step 1.
+ *
+ * In this list, adding up all of the numbers from 15 through 40 produces the
+ * invalid number from step 1, 127. (Of course, the contiguous set of numbers in
+ * your actual list might be much longer.)
+ *
+ * To find the encryption weakness, add together the smallest and largest number
+ * in this contiguous range; in this example, these are 15 and 47, producing 62.
+ *
+ * PART 1:  What is the encryption weakness in your XMAS-encrypted list of
+ *          numbers?
  */
 
 use itertools::Itertools;
@@ -116,13 +130,48 @@ impl DataStream {
         /* No invalid number found. */
         return None;
     }
+
+    pub fn encryption_weakness(&self) -> std::option::Option<usize> {
+        let invalid_num = self.first_invalid_number()?;
+
+        /* Find a range of numbers that equals the invalid number.  */
+        for start_idx in 0..self.number_series.len() {
+            for end_idx in start_idx..self.number_series.len() {
+                let range_sum = (start_idx..end_idx)
+                    .map(|x| self.number_series[x])
+                    .sum::<usize>();
+
+                if range_sum == invalid_num {
+                    let mut max_val = usize::MIN;
+                    let mut min_val = usize::MAX;
+
+                    /* Find the smallest and largest value in the range. */
+                    for range_idx in start_idx..end_idx {
+                        if self.number_series[range_idx] > max_val {
+                            max_val = self.number_series[range_idx];
+                        }
+                        if self.number_series[range_idx] < min_val {
+                            min_val = self.number_series[range_idx];
+                        }
+                    }
+                    return Some(max_val + min_val);
+                }
+            }
+        }
+
+        /* Reaching here means no result has been found. */
+        None
+    }
 }
 
 fn main() {
     println!(
-        "\nPart 1 = {}",
+        "\nPart 1 = {}\nPart 2 = {}",
         DataStream::new("./data/input_0.txt", 25)
             .first_invalid_number()
+            .unwrap(),
+        DataStream::new("./data/input_0.txt", 25)
+            .encryption_weakness()
             .unwrap()
     );
 }

@@ -25,3 +25,11 @@ fn first_invalid_number_exp0() {
         Some(127)
     );
 }
+
+#[test]
+fn encryption_weakness_exp0() {
+    assert_eq!(
+        DataStream::new("./data/example_0.txt", 5).encryption_weakness(),
+        Some(62)
+    );
+}
