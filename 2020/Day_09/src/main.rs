@@ -79,26 +79,50 @@
  *          that does not have this property?
  */
 
+use itertools::Itertools;
+use std::fs::read_to_string;
+
 #[derive(Debug, PartialEq)]
 pub struct DataStream {
     pub number_series: Vec<usize>,
+    pub preamble_size: usize,
 }
 
 impl DataStream {
     pub fn new(data_file: &str, preamble_size: usize) -> Self {
         DataStream {
-            number_series: Vec::new(),
+            number_series: read_to_string(data_file)
+                .unwrap()
+                .lines()
+                .map(|x| x.trim().parse::<usize>().unwrap())
+                .collect(),
+            preamble_size,
         }
     }
 
-    pub fn first_invalid_number(&self) -> usize {
-        0
+    pub fn first_invalid_number(&self) -> std::option::Option<usize> {
+        'window: for curr_idx in self.preamble_size..self.number_series.len() {
+            /* Ensure at least one combination in the preamble equals this value. */
+            for comb in ((curr_idx - self.preamble_size)..curr_idx).combinations(2) {
+                if self.number_series[comb[0]] + self.number_series[comb[1]]
+                    == self.number_series[curr_idx]
+                {
+                    continue 'window;
+                }
+            }
+            return Some(self.number_series[curr_idx]);
+        }
+
+        /* No invalid number found. */
+        return None;
     }
 }
 
 fn main() {
     println!(
         "\nPart 1 = {}",
-        DataStream::new("./data/input_0.txt", 25).first_invalid_number()
+        DataStream::new("./data/input_0.txt", 25)
+            .first_invalid_number()
+            .unwrap()
     );
 }

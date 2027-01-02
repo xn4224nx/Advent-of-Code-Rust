@@ -13,6 +13,7 @@ fn new_data_stream_exp0() {
                 35, 20, 15, 25, 47, 40, 62, 55, 65, 95, 102, 117, 150, 182, 127, 219, 299, 277,
                 309, 576,
             ],
+            preamble_size: 5
         }
     );
 }
@@ -21,6 +22,6 @@ fn new_data_stream_exp0() {
 fn first_invalid_number_exp0() {
     assert_eq!(
         DataStream::new("./data/example_0.txt", 5).first_invalid_number(),
-        127
+        Some(127)
     );
 }
