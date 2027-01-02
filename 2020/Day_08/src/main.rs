@@ -71,6 +71,33 @@
  *
  * PART 1:  Run your copy of the boot code. Immediately before any instruction
  *          is executed a second time, what value is in the accumulator?
+ *
+ * After some careful analysis, you believe that exactly one instruction is
+ * corrupted.
+ *
+ * Somewhere in the program, either a jmp is supposed to be a nop, or a nop is
+ * supposed to be a jmp. (No acc instructions were harmed in the corruption of
+ * this boot code.)
+ *
+ * The program is supposed to terminate by attempting to execute an instruction
+ * immediately after the last instruction in the file. By changing exactly one
+ * jmp or nop, you can repair the boot code and make it terminate correctly.
+ *
+ * For example, consider the same program from above. If you change the first
+ * instruction from nop +0 to jmp +0, it would create a single-instruction
+ * infinite loop, never leaving that instruction. If you change almost any of
+ * the jmp instructions, the program will still eventually find another jmp
+ * instruction and loop forever.
+ *
+ * However, if you change the second-to-last instruction (from jmp -4 to nop
+ * -4), the program terminates! After the last instruction (acc +6), the program
+ * terminates by attempting to run the instruction below the last instruction in
+ * the file. With this change, after the program terminates, the accumulator
+ * contains the value 8 (acc +1, acc +1, acc +6).
+ *
+ * PART 2:  Fix the program so that it terminates normally by changing exactly
+ *          one jmp (to nop) or nop (to jmp). What is the value of the
+ *          accumulator after the program terminates?
  */
 
 use std::fs::read_to_string;
@@ -102,26 +129,35 @@ impl GameConsole {
         };
     }
 
-    pub fn execute_cmd(&mut self, cmd_idx: usize) {
-        match self.boot_code[cmd_idx] {
+    pub fn execute_cmd(&mut self, flip_cmd: bool) {
+        match self.boot_code[self.curr_cmd_idx] {
             Command::Acc(value) => {
                 self.global_value += value;
                 self.curr_cmd_idx += 1;
             }
             Command::Jmp(value) => {
-                if value > 0 {
-                    self.curr_cmd_idx += value as usize
+                if flip_cmd {
+                    self.curr_cmd_idx += 1;
                 } else {
-                    self.curr_cmd_idx = self.curr_cmd_idx.saturating_sub(value.abs() as usize)
-                };
+                    if value > 0 {
+                        self.curr_cmd_idx += value as usize
+                    } else {
+                        self.curr_cmd_idx = self.curr_cmd_idx.saturating_sub(value.abs() as usize)
+                    };
+                }
             }
-            Command::Nop(_) => {
-                self.curr_cmd_idx += 1;
+            Command::Nop(value) => {
+                if flip_cmd {
+                    if value > 0 {
+                        self.curr_cmd_idx += value as usize
+                    } else {
+                        self.curr_cmd_idx = self.curr_cmd_idx.saturating_sub(value.abs() as usize)
+                    };
+                } else {
+                    self.curr_cmd_idx += 1;
+                }
             }
         };
-
-        /* Ensure the command index does go beyond the possible commands. */
-        self.curr_cmd_idx %= self.boot_code.len()
     }
 
     pub fn first_loop_value(&mut self) -> i32 {
@@ -130,9 +166,31 @@ impl GameConsole {
         /* Execute commands until a command is attempted a second time. */
         while !used_commands[self.curr_cmd_idx] {
             used_commands[self.curr_cmd_idx] = true;
-            self.execute_cmd(self.curr_cmd_idx);
+            self.execute_cmd(false);
         }
         return self.global_value;
+    }
+
+    pub fn repaired_boot_value(&mut self) -> std::option::Option<i32> {
+        for flipped_cmd_idx in 0..self.boot_code.len() {
+            let mut used_commands = vec![false; self.boot_code.len()];
+            self.curr_cmd_idx = 0;
+            self.global_value = 0;
+
+            /* Run the boot commands with a single command flipped. */
+            while self.curr_cmd_idx < self.boot_code.len() && !used_commands[self.curr_cmd_idx] {
+                used_commands[self.curr_cmd_idx] = true;
+                self.execute_cmd(self.curr_cmd_idx == flipped_cmd_idx);
+            }
+
+            /* Has the flipped command caused the boot code to work? */
+            if self.curr_cmd_idx >= self.boot_code.len() {
+                return Some(self.global_value);
+            }
+        }
+
+        /* No result has been found. */
+        return None;
     }
 }
 
@@ -152,7 +210,10 @@ impl Command {
 
 fn main() {
     println!(
-        "\nPart 1 = {}",
-        GameConsole::new("./data/input_0.txt").first_loop_value()
+        "\nPart 1 = {}\nPart 2 = {}",
+        GameConsole::new("./data/input_0.txt").first_loop_value(),
+        GameConsole::new("./data/input_0.txt")
+            .repaired_boot_value()
+            .unwrap(),
     );
 }

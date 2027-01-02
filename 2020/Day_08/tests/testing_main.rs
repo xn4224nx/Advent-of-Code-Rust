@@ -78,7 +78,7 @@ fn execute_cmd_exp0() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -96,7 +96,7 @@ fn execute_cmd_exp1() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -114,7 +114,7 @@ fn execute_cmd_exp2() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -137,7 +137,7 @@ fn execute_cmd_exp3() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -160,9 +160,9 @@ fn execute_cmd_exp4() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
-    tst.execute_cmd(0);
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
+    tst.execute_cmd(false);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -177,23 +177,23 @@ fn execute_cmd_exp4() {
 fn execute_cmd_exp5() {
     let mut tst = GameConsole {
         boot_code: vec![
+            Command::Jmp(0),
+            Command::Jmp(0),
+            Command::Jmp(0),
             Command::Jmp(-3),
-            Command::Jmp(0),
-            Command::Jmp(0),
-            Command::Jmp(0),
         ],
         global_value: 0,
         curr_cmd_idx: 3,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
             boot_code: vec![
+                Command::Jmp(0),
+                Command::Jmp(0),
+                Command::Jmp(0),
                 Command::Jmp(-3),
-                Command::Jmp(0),
-                Command::Jmp(0),
-                Command::Jmp(0)
             ],
             global_value: 0,
             curr_cmd_idx: 0,
@@ -213,7 +213,7 @@ fn execute_cmd_exp6() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -241,7 +241,7 @@ fn execute_cmd_exp7() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -269,7 +269,7 @@ fn execute_cmd_exp8() {
         global_value: 0,
         curr_cmd_idx: 0,
     };
-    tst.execute_cmd(0);
+    tst.execute_cmd(false);
     assert_eq!(
         tst,
         GameConsole {
@@ -290,5 +290,13 @@ fn first_loop_value_exp0() {
     assert_eq!(
         GameConsole::new("./data/example_0.txt").first_loop_value(),
         5
+    );
+}
+
+#[test]
+fn repaired_boot_value_exp0() {
+    assert_eq!(
+        GameConsole::new("./data/example_0.txt").repaired_boot_value(),
+        Some(8)
     );
 }
