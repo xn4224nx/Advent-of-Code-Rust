@@ -73,6 +73,8 @@
  *          is executed a second time, what value is in the accumulator?
  */
 
+use std::fs::read_to_string;
+
 #[derive(Debug, PartialEq)]
 pub enum Command {
     Acc(i32),
@@ -89,23 +91,62 @@ pub struct GameConsole {
 
 impl GameConsole {
     pub fn new(command_file_path: &str) -> Self {
-        GameConsole {
-            boot_code: Vec::new(),
+        return GameConsole {
+            boot_code: read_to_string(command_file_path)
+                .unwrap()
+                .lines()
+                .map(|x| Command::new(x.trim()))
+                .collect(),
             global_value: 0,
             curr_cmd_idx: 0,
-        }
+        };
     }
 
-    pub fn execute_cmd(&mut self, cmd_idx: usize) {}
+    pub fn execute_cmd(&mut self, cmd_idx: usize) {
+        match self.boot_code[cmd_idx] {
+            Command::Acc(value) => {
+                self.global_value += value;
+                self.curr_cmd_idx += 1;
+            }
+            Command::Jmp(value) => {
+                if value > 0 {
+                    self.curr_cmd_idx += value as usize
+                } else {
+                    self.curr_cmd_idx = self.curr_cmd_idx.saturating_sub(value.abs() as usize)
+                };
+            }
+            Command::Nop(_) => {
+                self.curr_cmd_idx += 1;
+            }
+        };
+
+        /* Ensure the command index does go beyond the possible commands. */
+        self.curr_cmd_idx %= self.boot_code.len()
+    }
 
     pub fn first_loop_value(&mut self) -> i32 {
-        0
+        let mut used_commands = vec![false; self.boot_code.len()];
+
+        /* Execute commands until a command is attempted a second time. */
+        while !used_commands[self.curr_cmd_idx] {
+            used_commands[self.curr_cmd_idx] = true;
+            self.execute_cmd(self.curr_cmd_idx);
+        }
+        return self.global_value;
     }
 }
 
 impl Command {
     pub fn new(raw_cmd: &str) -> Self {
-        Command::Nop(0)
+        let (cmd_name, cmd_value) = raw_cmd.split_once(" ").unwrap();
+        let value = cmd_value.parse::<i32>().unwrap();
+
+        return match cmd_name {
+            "nop" => Command::Nop(value),
+            "acc" => Command::Acc(value),
+            "jmp" => Command::Jmp(value),
+            _ => panic!("Unrecognised command!"),
+        };
     }
 }
 

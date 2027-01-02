@@ -251,8 +251,8 @@ fn execute_cmd_exp7() {
                 Command::Nop(1),
                 Command::Nop(1),
             ],
-            global_value: 1,
-            curr_cmd_idx: 0,
+            global_value: 0,
+            curr_cmd_idx: 1,
         }
     );
 }
